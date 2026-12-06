@@ -1,7 +1,7 @@
 /* Aperture & Co. — from the Doop design system (canvas AtzBDn_l_c). */
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--cream:#F6F1E7;--cream2:#EDE5D6;--card:#FBF8F2;--field:#FFFDF8;--field-line:#B9AD97;--ink:#15130F;--mut:#5A5247;--line:#D9CDB6;--gold:#B8924A;--goldl:#D4B26F;--goldt:#7A5A1E;--err:#A3261B;--ok:#2F5D3A;--dkmut:#BDB4A5;--dkline:#3A352D;--d:"Playfair Display",Georgia,serif;--b:"DM Sans",system-ui,sans-serif}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:104px}
 body{background:var(--cream);color:var(--ink);font-family:var(--b);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 img{max-width:100%}
 a{color:inherit}
@@ -32,7 +32,7 @@ h1{font-size:72px}h2{font-size:48px}h3{font-size:24px;line-height:1.25}
 .head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
 
 /* Nav */
-.nav{height:88px;border-bottom:1px solid var(--line);display:flex;align-items:center;position:relative;z-index:20;background:var(--cream)}
+.nav{height:88px;border-bottom:1px solid var(--line);display:flex;align-items:center;position:sticky;top:0;z-index:20;background:var(--cream)}
 .nav .w{display:flex;align-items:center;justify-content:space-between;width:100%}
 .nav ul{display:flex;gap:40px;list-style:none;font-size:14px;letter-spacing:.04em}
 .nav li a{text-decoration:none}.nav li a[aria-current]{border-bottom:1px solid var(--gold);padding-bottom:6px}
@@ -202,6 +202,7 @@ textarea.in{height:120px;padding:14px 16px;resize:vertical;line-height:1.5}
   .lead{font-size:16px}
   .sec{padding:72px 0}
   .nav{height:64px}
+  html{scroll-padding-top:80px}
   .brand b{font-size:15px}
   .btn:not(.sm){width:100%}
   .hero-badge{display:none}

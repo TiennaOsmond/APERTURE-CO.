@@ -99,7 +99,7 @@ export const Layout: FC<{ c: Content; page: Page | null; title: string; descript
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
           <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap" />
-          <link rel="stylesheet" href="/site.css?v=1" />
+          <link rel="stylesheet" href="/site.css?v=2" />
           <script src="/site.js?v=1" defer></script>
         </head>
         <body>

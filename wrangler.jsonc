@@ -6,6 +6,10 @@
   "compatibility_flags": ["nodejs_compat"],
   "account_id": "0e1d69f0041860a0341f2319542f468f",
   "workers_dev": true,
+  "routes": [
+    { "pattern": "apertureandco.ca", "custom_domain": true },
+    { "pattern": "www.apertureandco.ca", "custom_domain": true }
+  ],
   "observability": { "enabled": true },
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "d1_databases": [

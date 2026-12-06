@@ -20,6 +20,14 @@ type User = { id: string; email: string };
 type App = { Bindings: Env; Variables: { user: User } };
 const app = new Hono<App>();
 
+// ── One address: www goes to the bare domain ────────────────────────────────
+app.use("*", async (c, next) => {
+  const url = new URL(c.req.url);
+  if (url.hostname !== "www.apertureandco.ca") return next();
+  url.hostname = "apertureandco.ca";
+  return c.redirect(url.toString(), 301);
+});
+
 // ── Security headers on every response ──────────────────────────────────────
 app.use("*", async (c, next) => {
   await next();

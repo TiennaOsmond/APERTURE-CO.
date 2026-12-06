@@ -210,9 +210,10 @@ export const GroupEditor: FC<{ email: string; group: Group; values: Record<strin
   </Shell>
 );
 
-export const PhotosPage: FC<{ email: string; photos: Photo[]; categories: string[]; usage: Map<string, string[]>; newEnquiries: number; notice?: string; error?: string }> = ({ email, photos, categories, usage, newEnquiries, notice, error }) => (
+export const PhotosPage: FC<{ uploads: boolean; email: string; photos: Photo[]; categories: string[]; usage: Map<string, string[]>; newEnquiries: number; notice?: string; error?: string }> = ({ uploads, email, photos, categories, usage, newEnquiries, notice, error }) => (
   <Shell title="Photos" section="photos" email={email} newEnquiries={newEnquiries} notice={notice} error={error}>
-    <form class="upload" method="post" action="/admin/photos/upload" enctype="multipart/form-data" data-upload>
+    {uploads ? null : <p class="flash err">Photo uploads turn on once photo storage (Cloudflare R2) is enabled for this account. You can still describe, crop, reorder and choose photos.</p>}
+    <form class="upload" hidden={!uploads} method="post" action="/admin/photos/upload" enctype="multipart/form-data" data-upload>
       <label class="drop">
         <input type="file" name="files" accept="image/jpeg,image/png,image/webp,image/heic" multiple />
         <b>Upload photos</b>

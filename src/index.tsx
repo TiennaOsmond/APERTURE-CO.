@@ -36,7 +36,9 @@ app.use("*", async (c, next) => {
 
 // ── Photos from R2 ──────────────────────────────────────────────────────────
 app.get("/media/:key{photos/[A-Za-z0-9_-]+\\.(?:jpg|webp|png)}", async (c) => {
+  // Seed photos are static files and never reach here; uploads come from R2.
   const key = c.req.param("key");
+  if (!c.env.MEDIA) return c.notFound();
   const object = await c.env.MEDIA.get(key);
   if (!object) return c.notFound();
   const headers = new Headers();
@@ -266,8 +268,8 @@ const photoUsage = (values: Record<string, string>) => {
 };
 app.get("/admin/photos", async (c) => {
   const [photos, values, content] = await Promise.all([allPhotos(c.env.DB), storedValues(c.env.DB), loadContent(c.env.DB)]);
-  const errors: Record<string, string> = { type: "That file isn't a photo we can use. Use JPG, PNG or WebP.", size: "That photo is too large. Keep each file under 15 MB.", none: "Choose at least one photo." };
-  return c.html(<PhotosPage email={c.var.user.email} photos={photos} categories={lines(content("gallery.categories"))} usage={photoUsage(values)} newEnquiries={await newCount(c.env.DB)} notice={notice(c)} error={errors[c.req.query("err") ?? ""]} />);
+  const errors: Record<string, string> = { type: "That file isn't a photo we can use. Use JPG, PNG or WebP.", size: "That photo is too large. Keep each file under 15 MB.", none: "Choose at least one photo.", storage: "Photo uploads turn on once photo storage (Cloudflare R2) is enabled for this account. Everything else works now." };
+  return c.html(<PhotosPage uploads={Boolean(c.env.MEDIA)} email={c.var.user.email} photos={photos} categories={lines(content("gallery.categories"))} usage={photoUsage(values)} newEnquiries={await newCount(c.env.DB)} notice={notice(c)} error={errors[c.req.query("err") ?? ""]} />);
 });
 
 const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -277,6 +279,8 @@ const MAX_UPLOAD = 15 * 1024 * 1024;
  * browser, plus `width`/`height`. Without the script, plain `files` are stored as-is.
  */
 app.post("/admin/photos/upload", async (c) => {
+  if (!c.env.MEDIA) return c.req.header("X-Upload") === "fetch" ? c.json({ error: "storage" }, 503) : c.redirect("/admin/photos?err=storage", 303);
+  const media = c.env.MEDIA;
   const form = await c.req.formData();
   const variants = ["full", "md", "thumb"].map((name) => form.get(name));
   const fallback = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
@@ -300,7 +304,7 @@ app.post("/admin/photos/upload", async (c) => {
     const id = newId("ph");
     const ext = (f: File) => IMAGE_TYPES[f.type]!;
     const keys = { full: `photos/${id}.${ext(job.full)}`, md: `photos/${id}-md.${ext(job.md)}`, thumb: `photos/${id}-t.${ext(job.thumb)}` };
-    await Promise.all((["full", "md", "thumb"] as const).map((v) => c.env.MEDIA.put(keys[v], job[v].stream(), { httpMetadata: { contentType: job[v].type } })));
+    await Promise.all((["full", "md", "thumb"] as const).map((v) => media.put(keys[v], job[v].stream(), { httpMetadata: { contentType: job[v].type } })));
     const alt = String(form.get("alt") ?? "").slice(0, 300);
     await c.env.DB.prepare("INSERT INTO photos (id, key_full, key_md, key_thumb, width, height, alt, sort, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(id, keys.full, keys.md, keys.thumb, Math.round(job.width), Math.round(job.height), alt, sort++, Date.now()).run();
@@ -330,7 +334,8 @@ app.post("/admin/photos/:id/delete", async (c) => {
     .filter((f) => (values[f.key] ?? f.default) === photo.id)
     .map((f) => c.env.DB.prepare("INSERT INTO content (key, value, updated_at) VALUES (?, '', ?) ON CONFLICT(key) DO UPDATE SET value = '', updated_at = excluded.updated_at").bind(f.key, now));
   await c.env.DB.batch([...clears, c.env.DB.prepare("DELETE FROM photos WHERE id = ?").bind(photo.id)]);
-  await c.env.MEDIA.delete([photo.key_full, photo.key_md, photo.key_thumb]);
+  // Seed photos are static files; only uploads live in R2.
+  if (c.env.MEDIA && photo.id.startsWith("ph_")) await c.env.MEDIA.delete([photo.key_full, photo.key_md, photo.key_thumb]);
   return c.redirect("/admin/photos?ok=deleted", 303);
 });
 

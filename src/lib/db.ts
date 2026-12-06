@@ -2,7 +2,8 @@ import { contentReader, type Content } from "./content";
 
 export interface Env {
   DB: D1Database;
-  MEDIA: R2Bucket;
+  /** Uploaded photos. Missing until R2 is enabled; the seed photos ship as static files. */
+  MEDIA?: R2Bucket;
   ASSETS: Fetcher;
   /** One-time link secret for creating the owner account. */
   SETUP_TOKEN?: string;

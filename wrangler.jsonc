@@ -14,7 +14,7 @@
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "d1_databases": [
     { "binding": "DB", "database_name": "aperture-co", "database_id": "5db62001-fd20-4750-a961-b7553fa3822d", "migrations_dir": "migrations" }
-  ]
-  // R2 for uploaded photos: add back once R2 is enabled on the account.
-  // "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "aperture-co-media" }]
+  ],
+  // Uploaded photos. Seed photos stay static files in public/media/photos.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "aperture-co-media" }]
 }
